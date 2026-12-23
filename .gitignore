@@ -1,0 +1,25 @@
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Node
+node_modules/
+dist/
+
+# Windows compiler executables
+*.exe
+
+# Generated compiler output
+output.asm
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+
