@@ -90,6 +90,7 @@ export default function App() {
     }
   });
   const [output, setOutput] = useState("");
+  const [apiPassword, setApiPassword] = useState("");
   const [assembly, setAssembly] = useState("");
   const [errors, setErrors] = useState("");
   const [activeTab, setActiveTab] = useState("output");
@@ -135,7 +136,10 @@ export default function App() {
     try {
       const response = await fetch(`${API_URL}/compile`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": apiPassword
+        },
         body: JSON.stringify({ code })
       });
 
@@ -369,7 +373,14 @@ export default function App() {
               <span>Tab to indent <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</span>
             </div>
             <div className="run-bar">
-              <button className="run-button" onClick={compileAndRun} disabled={status === "running" || !code.trim()}>
+              <input
+                type="password"
+                placeholder="Enter your private compiler password"
+                value={apiPassword}
+                onChange={(event) => setApiPassword(event.target.value)}
+                autoComplete="off"
+              />
+              <button className="run-button" onClick={compileAndRun} disabled={status === "running" || !code.trim() || !apiPassword.trim()}>
                 {status === "running" ? <LoaderCircle size={16} className="spin" /> : <Play size={15} fill="currentColor" />}
                 {status === "running" ? "Running..." : "Run code"}
               </button>

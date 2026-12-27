@@ -3,8 +3,9 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from fastapi import FastAPI, Header, HTTPException
+import secrets
 
-from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -40,6 +41,7 @@ print("VM EXISTS:", VM_EXE.exists())
 
 COMPILE_TIMEOUT_SECONDS = 5
 VM_TIMEOUT_SECONDS = 3
+COMPILER_API_KEY = os.getenv("COMPILER_API_KEY", "")
 
 app = FastAPI(
     title="Mini C Compiler API",
@@ -91,7 +93,23 @@ def health():
 
 
 @app.post("/compile")
-def compile_and_run(request: CompileRequest):
+def compile_and_run(
+    request: CompileRequest,
+    x_api_key: str | None = Header(default=None, alias="X-API-Key")
+):
+    if not COMPILER_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="API password is not configured."
+        )
+
+    if not x_api_key or not secrets.compare_digest(
+        x_api_key, COMPILER_API_KEY
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect password."
+        )
     # Check the exact executable paths before starting a process.
     missing = [
         str(path)
