@@ -1,0 +1,15 @@
+
+.git
+.gitignore
+
+**/.venv/
+**/venv/
+**/__pycache__/
+**/node_modules/
+**/dist/
+**/.pytest_cache/
+
+**/*.pyc
+**/*.exe
+**/.env
+

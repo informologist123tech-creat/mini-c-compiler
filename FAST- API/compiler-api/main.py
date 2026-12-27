@@ -1,3 +1,5 @@
+
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,10 +16,22 @@ from pydantic import BaseModel, Field
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
-COMPILER_DIR = PROJECT_ROOT / "Backend" / "compiler"
+COMPILER_DIR = Path(
+    os.getenv(
+        "COMPILER_DIR",
+        str(PROJECT_ROOT / "Backend" / "compiler")
+    )
+)
 
-COMPILER_EXE = COMPILER_DIR / "ccompiler.exe"
-VM_EXE = COMPILER_DIR / "vm.exe"
+if os.name == "nt":
+    COMPILER_EXE = COMPILER_DIR / "ccompiler.exe"
+    VM_EXE = COMPILER_DIR / "vm.exe"
+else:
+    COMPILER_EXE = COMPILER_DIR / "ccompiler"
+    VM_EXE = COMPILER_DIR / "vm"
+
+    
+
 
 print("PROJECT ROOT:", PROJECT_ROOT)
 print("COMPILER DIR:", COMPILER_DIR)
@@ -33,17 +47,25 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Vite normally uses localhost:5173 during development.
+# Frontend URLs allowed to communicate with this API.
+# Multiple URLs can be separated by commas.
+FRONTEND_ORIGINS = os.getenv(
+    "FRONTEND_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173"
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
+        origin.strip()
+        for origin in FRONTEND_ORIGINS.split(",")
+        if origin.strip()
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
 
 
 class CompileRequest(BaseModel):
