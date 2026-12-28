@@ -53,7 +53,7 @@ app = FastAPI(
 # Multiple URLs can be separated by commas.
 FRONTEND_ORIGINS = os.getenv(
     "FRONTEND_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173"
+    "http://localhost:5173,http://127.0.0.1:5173,https://mini-c-compiler.informologist123tech.workers.dev"
 )
 
 app.add_middleware(
@@ -65,7 +65,7 @@ app.add_middleware(
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-API-Key"],
 )
 
 
