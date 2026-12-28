@@ -24,3 +24,4 @@ output.asm
 .idea/
 
 .reverhost.json
+.env.production
